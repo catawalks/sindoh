@@ -43,15 +43,18 @@ owner's 1X (2026-11-20), in [1x.md](1x.md).
 
 ## Summary
 
-| Model | SoC / motion firmware | Kernel | Storage | USB folder | `.she` cipher, key |
+| Model | SoC / motion firmware | Kernel | Storage | USB folder | `.she` cipher |
 |---|---|---|---|---|---|
-| DP200 / DP102 / DP201 / Model 1 | 88PA6170 "gemstone", `upc.ko` | 3.2 | NAND | `_update_rodin` | des3, `sindoh024601779` |
-| 3DWOX 1 | 88PA6170, `upc.ko` on the one unit checked (its own firmware line, `RODUP_`, `RODIN_SUB=U`) | 3.2 | NAND | `_update_rodin_up` | AES, `sindoh024601779U` |
-| 2X ("Prime") | 88PA6270 "granite2", `upc_6270.ko` | 4.2.8 | r1: NAND; r2: eMMC | `_update_rodin_prime` | des3, `sindoh024601779` |
-| 1X | 88PA6270 "granite2", `upc_6270.ko` | 4.2.8 | eMMC | `_update_rodin_1x` | AES, `sindoh0246017791` |
-| 7X ("Rodin H") | 88PA6270 "granite2", `upc_6270.ko` | 4.2.8 | eMMC | `_update_rodin_h` | AES, `sindoh024601779H` |
-| 30X ("STF") | ? | ? | ? | `_update_rodin_stf` | AES, key unknown |
+| DP200 / DP102 / DP201 / Model 1 | 88PA6170 "gemstone", `upc.ko` | 3.2 | NAND | `_update_rodin` | des3 |
+| 3DWOX 1 | 88PA6170, `upc.ko` on the one unit checked (its own firmware line, `RODUP_`, `RODIN_SUB=U`) | 3.2 | NAND | `_update_rodin_up` | AES |
+| 2X ("Prime") | 88PA6270 "granite2", `upc_6270.ko` | 4.2.8 | r1: NAND; r2: eMMC | `_update_rodin_prime` | des3 |
+| 1X | 88PA6270 "granite2", `upc_6270.ko` | 4.2.8 | eMMC | `_update_rodin_1x` | AES |
+| 7X ("Rodin H") | 88PA6270 "granite2", `upc_6270.ko` | 4.2.8 | eMMC | `_update_rodin_h` | AES |
+| 30X ("STF") | ? | ? | ? | `_update_rodin_stf` | AES (key unknown) |
 
+- **Keys and unpack commands:** [update_packages.md](update_packages.md)
+  (kept on a page of its own, so that it can be given to a session
+  that must not see this page's model facts).
 - **Ciphers:**
   - des3 is `openssl des3 -salt` (MD5 key derivation);
   - AES is `openssl aes-256-cbc -K hex(key) -iv hex(key)`, with the key
