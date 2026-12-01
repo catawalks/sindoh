@@ -10,11 +10,17 @@ the 7X's. Nothing was sent to a driver.
   functions (shared source) but none of the select pins or the board
   check, so nothing calls them on a DP200.
 - **3DWOX 1:** two boards. At start-up the program reads the
-  board-select pin `gp_pcb_select` (GPIO bank 2 pin 0). Read 1: "New
-  Board (Trinamic)!!!", TMC2224 drivers, set up as below, and all five
-  motor current offsets set to 99. Read 0: the A4982 board (no set-up;
-  the database offsets as stored) and the model code gets bit
-  `0x00800000` ("Machine Revision").
+  board-select pin `gp_pcb_select` (GPIO bank 2 pin 0). **Corrected
+  2026-12-01** (two independent intakes of `RODUP_220111_1` agree; this
+  page had the two the other way round): the program's read value 1
+  prints "Old Board (Allegro)" (`mech_motor_phase_init` 0x16e7c0): the
+  A4982 board, no set-up, both microstep pins high, the database's
+  motor current offsets. Any other value: "New Board (Trinamic)",
+  TMC2224 drivers set up as below, all five offsets forced to 99 (the
+  database's are not read), and the model code gets bit `0x00800000`
+  ("Machine Revision"; the FM program prints "NEW BD" for it). Whether
+  the program's `gpio_read` returns the pin level or its inverse was
+  not read, so the pin's electrical level is not yet a safe test.
 - **1X, 2X, 7X:** TMC2224 drivers (no board check), set up as below.
 - **No other driver chip** appears in any program we have: no TMC2208,
   2209, 2130, 5160, DRV88xx or other Allegro part.
@@ -84,5 +90,6 @@ re-selects driver 3 (Z) and writes TPWMTHRS 58 again.
   which `x1_stage4.sh` runs at every start), not yet run on a printer
   that skipped the stock program. A 3DWOX 1 TMC board needs the same
   with its four drivers, 2-bit select and its own pins.
-- On a 3DWOX 1, read the board-select pin first: write nothing on an
-  A4982 board.
+- On a 3DWOX 1, tell the boards apart first and write nothing on an
+  A4982 board. Until the pin's sense is settled, a TMC2224 answering a
+  read on `/dev/ttyS2` is the safer test.

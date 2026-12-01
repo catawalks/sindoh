@@ -130,12 +130,13 @@ with the Japan variant bit.
 ## Other things these programs tell apart
 
 - **3DWOX 1, two driver boards:** at start-up it reads a board-select
-  GPIO (`gp_pcb_select`). Read 1: "New Board (Trinamic)": TMC2224
-  drivers, and the program sets all five motor current offsets to 99.
-  Read 0: the older board (A4982 drivers, as the DP200), and bit
-  `0x00800000` is added to the model code ("Machine Revision"). So a
-  3DWOX 1 database with +99 on every axis (Fredrik Gustafsson's unit)
-  marks a TMC2224 board, not a calibration. The DP200's 2020 program has
+  GPIO (`gp_pcb_select`; the two readings corrected 2026-12-01: see
+  [tmc2224_setup.md](tmc2224_setup.md)). Read 1: "Old Board (Allegro)":
+  A4982 drivers as on the DP200, the database's motor current offsets.
+  Any other read: "New Board (Trinamic)": TMC2224 drivers, all five
+  offsets forced to 99 whatever the database holds, and bit `0x00800000`
+  added to the model code ("Machine Revision"). Fredrik Gustafsson's unit
+  is a Trinamic board (its database also happens to hold +99). The DP200's 2020 program has
   no such check.
 - **1X and 2X share one program** (`ROD1X_` lists the 2X IDs too), with
   `engine_ifRodin1X` and `engine_ifRodinPP` choosing the paths; the 2X
