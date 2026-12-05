@@ -4,7 +4,7 @@
 PRIME board, read on the dev printer on 2026-11-20 with everything mounted
 read-only (`ro,noload`); nothing on the card was changed. A copy of its
 used area (819 MiB, md5 `0ed41ab4e1929b9bae7b943f0460b99f`) and the
-decrypted recovery partition stay on the owner's PC (`prime_sd/`). They
+decrypted recovery partition stay on the owner's PC (`sd_card_backups/prime_sd_20261120/`). They
 hold Sindoh's firmware and are never published. Inferences are marked
 "(our reading)".
 
