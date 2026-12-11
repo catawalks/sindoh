@@ -71,11 +71,18 @@ microsteps come from the MS pins, which the program sets) and the
 current itself (VREF, from the motor current PWM and the database
 offsets).
 
-On the 1X the driver numbers are X1 0, X2 1, Y 2, Z 3, E1 4, E2 5, C1 6,
-C2 7 (the cartridge feeds); a 1X has drivers at 0, 2, 3, 4 and 6
-(sindoh-klipper `tools/x1_tmc.py`, found on the machine 2026-11-21). So
-the two in SpreadCycle are the extruders. `engine_motor_z_TPWMTHRS`
-re-selects driver 3 (Z) and writes TPWMTHRS 58 again.
+On the 1X and 2X the program's motor numbers are X1 0, X2 1, Y 2, Z 3,
+E1 4, E2 5, C1 6, C2 7 (the cartridge feeds). So the two in
+SpreadCycle are the extruders. `engine_motor_z_TPWMTHRS` re-selects
+motor 3 (Z) and writes TPWMTHRS 58 again. The select code on the three
+GPIO lines is not that number (corrected 2026-12-11; the table per
+board is in [1x.md](1x.md)): a 1X has drivers at select codes 0, 2, 3,
+4 and 6 (sindoh-klipper `tools/x1_tmc.py`, found on the machine
+2026-11-21), which are X2, Y, Z, E2 and C2.
+
+The 2X program (`PRIME_210419_2`) writes less: TPWMTHRS 58 and
+IHOLD_IRUN 0x1F00 on all eight, GCONF 0x105 on E1 and E2 only, no
+PWMCONF. The others keep the power-on GCONF 0x101.
 
 ## For the Klipper port
 
