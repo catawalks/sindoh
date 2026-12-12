@@ -18,6 +18,7 @@ Looking for Klipper? Go to
 | [docs/1x.md](docs/1x.md) | The 3DWOX 1X, read from a real printer: eMMC layout, motion hardware, TMC2224 drivers, GPIOs |
 | [docs/1x_r4.md](docs/1x_r4.md) | The R4 core on PC_DEBUG2: its debug commands, and the two GPIO lines between the power board and the SoC |
 | [docs/1x_stock_routines.md](docs/1x_stock_routines.md) | The 1X's axes and limits, homing, nozzle-contact bed leveling, the stock load, unload and cleaning routines recorded move by move, and how it reads a print file |
+| [docs/factory_test_mode.md](docs/factory_test_mode.md) | The factory test mode inside the 1X and 2X stock program: how to get into it (an FTDI serial adapter at power-on), its modes, the serial test commands, the lines each test drives, what it writes for good. Read from the programs, not run |
 | [1x_recordings/](1x_recordings/) | The raw logs behind those recordings |
 | [docs/3dwox1.md](docs/3dwox1.md) | The 3DWOX 1: Fredrik Gustafsson's tests and Sebastian Schmidt's dumps |
 | [docs/2x.md](docs/2x.md) | The 2X as a running machine: NAND boot, storage, pins that differ from the 1X (first look, 2026-11-28) |
