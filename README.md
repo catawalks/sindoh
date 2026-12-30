@@ -28,6 +28,7 @@ Looking for Klipper? Go to
 | [docs/tli_list.txt](docs/tli_list.txt) | Model ID codes ("TLI") seen in Sindoh firmware |
 | [3dwox1_2021/](3dwox1_2021/) | Sebastian Schmidt's original 2021 notes and dumps from a 3DWOX 1, which this repository was forked from: how the printer's software fits together and how to get a root shell |
 | [Model_1_Converter/](Model_1_Converter/) | USB stick files that turn a Stanley Model 1 into a DP200Q (open filament, latest firmware) and back |
+| [DP201_Open_Filament/](DP201_Open_Filament/) | USB stick files that switch on open filament on a DP201 / DP202 with the stock firmware, and back (not run on a DP201 yet) |
 
 Each document says where its facts come from: which printer, who measured
 them, and what is only our reading.

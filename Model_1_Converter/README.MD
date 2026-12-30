@@ -12,8 +12,10 @@ model ID back from `3DP200Q` to the stock Stanley Model 1 ID, `ST3DP1`.
 
 Model1Fix changes only the model ID (from `ST3DP1` or `ST3DP1Q` to `3DP200Q`)
 and does not keep the old one. `ST3DP1Q` is what Sindoh's open-filament
-script makes of the stock ID (it appends a `Q` to any model ID, which enables
-open-filament mode with the latest firmware). Use the file you need:
+script makes of the stock ID (it appends a `Q` to the DP200 and Model 1 IDs
+in its list; what else the latest firmware needs for open-filament mode is in
+[docs/dp200_family_models.md](../docs/dp200_family_models.md)). Use the file
+you need:
 
 | File | Sets the model ID to |
 |---|---|

@@ -94,3 +94,61 @@ is PrintMode` / `LevelMode`).
 - A DP201 config needs: no `heater_bed` (and no bed heating in the
   print start and the screen), Z about 6 mm shorter, its own leveling
   points, and a check of the nozzle fan.
+
+## Open filament ("Open Material"): what switches it on
+
+Read 2026-12-29 from `RODIN_200730_2` on the PC: the touch screen's
+pages (`/app/SVN_GUI/js/custom.js`, `custom_dohee.js`),
+`karas_pinetree_util.sh` and the motion program (disassembled). Also
+Sindoh's `unmistakable_tliQSet.she` from the `RODIN_191210_1` update.
+Nothing was run on a printer, and no DP201 was at hand.
+
+**The motion program has no model check.** `engine_ifOpenCartridgeMode`
+is `sindoh_Constraints[0xa28] == 1`, and that word is loaded at start
+(`engine_readHistory`) and on a settings change
+(`engine_initCombinedZYX`) from `CONF_ENGINE_SPMODE.openCartridgeSupport`,
+with no test of the model code in either place. The "firmware" half of
+its log line `OpenCartEnabled:%d (FW), %d (Setting)` is the constant 1
+("This version is opencartridge enabled."). So a DP201 whose
+`openCartridgeSupport` is 1 runs in open-cartridge mode.
+
+**The touch screen decides who can set it.** Three values, all in
+`/app/nvram/karas.db` (the screen reads row 4 of each table):
+
+| Value | Meaning |
+|---|---|
+| `CONF_ENGINE_SPMODE.openCartridgeSupport` | open filament on or off: the user's setting, written by the OPEN MATERIAL page |
+| `CONF_ENGINE_SPMODE.openCartridge` | the service switch: 0 hides the OPEN MATERIAL button on most IDs. Written by the service page (`sp_setting_openspool`) and by `karas_pinetree_util.sh --test-end` for `3DP200CMQ`, `3DP200CMH` and the 3DWOX 1 IDs. The motion program never reads it |
+| `CONF_SETTING.Cloud_Setting` | Sindoh's cloud on or off. `--test-end` sets it to 1 for `3DP201A`, `3DP201AQ`, `3DP201Q`, `3DP201CMQ`, `3DP201CQ`, `ORAL3D`, `ORAL3DQ` |
+
+When the OPEN MATERIAL button shows (`home_frame_control_for_tli`):
+
+| Model ID | Cloud off | Cloud on |
+|---|---|---|
+| `3DP200Q` `3DP102Q` `3DP200AQ` `3DP200JQ`, `3DP200H` `3DP200JH` | when the service switch is 1 | when the service switch is 1 |
+| `3DP200CMQ`, `3DP200CMH` | always | when the service switch is 1 |
+| `3DP200KQ`, `3DP200KH` | when the service switch is 1 | (cloud is forced off) |
+| `LEON3DQ` | always | (cloud is forced off) |
+| **`3DP201Q` `3DP201AQ` `3DP201CMQ` `3DP202Q`** | **when the service switch is 1** | **never** |
+| `3DP201KQ`, `3DP201JQ`, `3DP201CQ`, `3DP203KQ`, `ST3DP1Q`, every ID without `Q` or `H` | never | never |
+
+The service page offers the switch only for `3DP200Q`, `3DP200KQ`,
+`3DP102Q`, `3DP200AQ`, `3DP200CMQ`, `3DP200JQ`, `LEON3DQ` and the `H`
+IDs. So on a DP201 the service switch cannot be set from the screen,
+and `ST3DP1Q` gets no button at all, which is why a Stanley Model 1 is
+given the ID `3DP200Q` ([Model_1_Converter](../Model_1_Converter/)).
+
+**Sindoh's `unmistakable_tliQSet`** appends a `Q` to `3DP200`,
+`3DP200K`, `3DP200A`, `3DP200J`, `3DP200C`, `3DP200CM`, `3DP102` and
+`ST3DP1` with `--set-tli`, and nothing else. It leaves a DP201 as it
+is.
+
+**For a DP201**, then: a `Q` ID from the table (`3DP201Q`, `3DP201AQ`,
+`3DP201CMQ`, `3DP202Q`), `openCartridge = 1`, `Cloud_Setting = 0`, and
+the user switches OPEN MATERIAL on in the settings.
+[DP201_Open_Filament](../DP201_Open_Filament/) does the first three.
+
+Not known: whether a `3DP200Q` printer needs the service switch set by
+hand after the ID change (the table says so; our converted Model 1 was
+not checked for it), and what the DP201's load and unload do
+differently in open-cartridge mode.
