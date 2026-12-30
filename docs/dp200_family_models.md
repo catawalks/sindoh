@@ -155,9 +155,13 @@ reading above does not fully explain:
   in the normal settings. By the table it should also need the service
   switch, and nothing we found in the firmware sets that switch for a
   `3DP200Q` (the update script and `--test-end` set it for the China
-  IDs only). Either the switch is already 1 on such printers or the
-  screen's logic is not what we read; a `select openCartridge from
-  CONF_ENGINE_SPMODE` on a stock `3DP200Q` would settle it.
+  IDs only). One database we hold fits the table: the converted
+  Model 1's settings saved on 2026-11-07, while it ran stock
+  RODIN_200730_2 as `3DP200Q` with open material in use, has
+  `openCartridge` 1, `openCartridgeSupport` 1 and `Cloud_Setting` 1.
+  Its earlier states (as `ST3DP1`, 2025-12) have the switch at 0. What
+  set it to 1 in between is not known; the firmware's only writer for
+  that ID is the service page.
 - The 2017 firmware had the setting in the service menu instead. That
   menu wrote `openCartridgeSupport` itself (checked in the
   `RODIN_171114_4_open` screen code). **Do not update with it on:** on
