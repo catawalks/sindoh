@@ -39,7 +39,9 @@ confirm() {
         /app/tinydebug keywait
         rc=$?
         sleep 1
-        [ -f "$ME" ] || { echo "[model1-revert] stick removed: cancelled"; exit 1; }
+        # cancelled: Sindoh's screen program was stopped above and nothing
+        # starts it again but a restart
+        [ -f "$ME" ] || { echo "[model1-revert] stick removed: cancelled"; [ -n "$NO_REBOOT" ] || $UTIL --reboot; exit 1; }
         [ $rc = 0 ] && return 0
         show "$@"
     done

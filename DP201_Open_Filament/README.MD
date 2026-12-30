@@ -40,35 +40,45 @@ anything is changed.
 5. Plug the stick into the printer while it is on and idle:
    - it shows the current model ID; touch to continue
    - it shows the new ID and "cloud off"; touch to do it
-   - pull the stick at either prompt to cancel (nothing is changed)
+   - pull the stick at either prompt to cancel: nothing is changed, and the
+     printer restarts
    - at "Done", pull the stick: the printer reboots
 6. On the printer: **Settings → OPEN MATERIAL**, and switch it on there.
    The printer asks for the material and nozzle temperature at each load.
 
+**Do not switch the printer off while the screen says "DO NOT POWER
+OFF"** (a few seconds): Sindoh's own command for changing the ID also
+writes the boot loader's settings (see below).
+
 The script saves a small text file next to itself on the stick,
-`dp201_open_filament_before.txt`, with the model ID and the four
-settings as they were. Keep that stick, or that file, for the way back.
+`dp201_open_filament_before_XXXXXXXX.txt`, with the model ID and the four
+settings as they were (the X's are a checksum of the printer's serial
+number, so one stick can serve several printers). Keep that stick, or
+that file, for the way back.
 
 ## The way back
 
 Unload the filament, then run `unmistakable_DP201_OpenFilamentRevert.she`
 the same way (alone in `_update_rodin`). It takes the `Q` off, switches
-open-filament mode and its service switch off, and, when
-`dp201_open_filament_before.txt` is in the same folder, puts the model
-ID and the cloud settings back exactly as that file says. Without the
-file the cloud settings stay off.
+open-filament mode and its service switch off, and, when this printer's
+`dp201_open_filament_before_XXXXXXXX.txt` is in the same folder, puts
+the model ID and the cloud settings back exactly as that file says.
+Without the file the cloud settings stay off.
 
 Do not run the revert file on a printer that left the factory with a `Q`
 ID unless you have the saved file: it would take that printer's `Q` away.
 
 ## What it changes
 
-Everything is in the printer's settings database, `/app/nvram/karas.db`:
+In the printer's settings database, `/app/nvram/karas.db`:
 
-- the model ID, with Sindoh's own `karas_pinetree_util.sh --set-tli`. As
-  on any ID change, that command also sets the default time zone for the
-  ID's region, rewrites the boot logo (Sindoh's, as before) and copies
-  the database to `/backup`.
+- the model ID, with Sindoh's own `karas_pinetree_util.sh --set-tli`
+  (skipped when the ID already has its `Q`). As on any ID change, that
+  command does more: it sets the default time zone for the ID's region,
+  the vendor, model and user names and the home page, **rewrites the boot
+  logo and a few boot loader settings** (`fw_setenv`: the progress bar
+  and the kernel's start line, to the values Sindoh uses), and copies the
+  database to `/backup`. Sindoh's own Q script runs the same command.
 - `CONF_ENGINE_SPMODE.openCartridge = 1` (row 4): the service switch
   that lets the settings page show the button.
 - `CONF_SETTING.Cloud_Setting = 0` and `CONF_ENGINE_SPMODE.cloudOnOff =
@@ -78,7 +88,7 @@ Everything is in the printer's settings database, `/app/nvram/karas.db`:
   is the open-filament setting itself; the script never switches it on,
   only the printer's own OPEN MATERIAL page does.
 
-Nothing else is written; the firmware is not touched.
+The firmware's program files are not touched.
 
 ## What the firmware needs
 

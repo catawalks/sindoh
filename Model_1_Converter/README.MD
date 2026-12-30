@@ -29,7 +29,8 @@ you need:
    - it shows the current model ID; touch to continue
    - it reminds you it is only for a Stanley converted by Model1Fix; touch to
      set the Stanley ID
-   - pull the flash drive at either prompt to cancel (nothing is changed)
+   - pull the flash drive at either prompt to cancel (nothing is changed; the
+     printer restarts)
    - at "Model ID set", pull the flash drive: the printer reboots
 4. A printer whose ID is not `3DP200Q` is left alone
 

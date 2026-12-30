@@ -29,7 +29,7 @@
 #     that value left in, it asks for a cartridge and its OPEN MATERIAL
 #     page cannot be operated
 # The values from before are saved on the stick
-# (dp201_open_filament_before.txt); unmistakable_DP201_OpenFilamentRevert
+# (dp201_open_filament_before_*.txt); unmistakable_DP201_OpenFilamentRevert
 # puts them back.
 #
 # Safety:
@@ -44,7 +44,6 @@ UTIL=${UTIL:-/app/karas_pinetree_util.sh}   # (DB=, UTIL=, NO_REBOOT=1: testing)
 STICK=${1:-/mnt/sda1/_update_rodin}
 ME=`ls "$STICK"/unmistakable_DP201_OpenFilament.she 2>/dev/null | head -1`
 [ -n "$ME" ] || ME=$STICK/unmistakable_DP201_OpenFilament.she
-BEFORE=$STICK/dp201_open_filament_before.txt
 
 show() { /app/display.sh '<font color="#0040b0">== DP201 OPEN ==</font>' "$1" "$2" "$3"; echo "[dp201-open] $1 $2 $3"; }
 # Only a real touch counts (keywait exits 0). Removing the stick makes
@@ -54,7 +53,9 @@ confirm() {
         /app/tinydebug keywait
         rc=$?
         sleep 1
-        [ -f "$ME" ] || { echo "[dp201-open] stick removed: cancelled"; exit 1; }
+        # cancelled: Sindoh's screen program was stopped above and nothing
+        # starts it again but a restart
+        [ -f "$ME" ] || { echo "[dp201-open] stick removed: cancelled"; [ -n "$NO_REBOOT" ] || $UTIL --reboot; exit 1; }
         [ $rc = 0 ] && return 0
         show "$@"
     done
@@ -67,11 +68,18 @@ leave() {
     exit 0
 }
 q() { sqlite3 $DB "$1" 2>/dev/null; }
+# w SQL: a write; the database can be locked for a moment by Sindoh's programs
+w() { for _i in 1 2 3 4 5; do q "$1" && return 0; sleep 1; done; return 1; }
 
 /app/tinydebug wdt disable
 kill -9 `pidof stdin2log` 2>/dev/null
 kill -9 `pidof appBrowser` 2>/dev/null
 /app/tinydebug wdt disable
+
+# this printer's own record on the stick (a checksum of its serial number,
+# so that a stick used on two printers keeps them apart)
+ID=`q "select MachineSerialNo from INST_MACHINE" | md5sum | cut -c1-8`
+BEFORE=$STICK/dp201_open_filament_before_$ID.txt
 
 TLI=`q "select MachineTLI from INST_MACHINE"`
 case "$TLI" in
@@ -82,8 +90,13 @@ case "$TLI" in
     *)  leave "Model ID: $TLI" "not a DP201: skip" "Pull stick to exit" ;;
 esac
 
-# the three settings as they are now (these columns came with later
-# firmware: without them this is not RODIN_200730_2)
+# The firmware, read as text (never run that file: its first line writes the
+# U-Boot settings). Older ones never show the button on a DP201, and the
+# 2019 one has all the columns below.
+FW=`sed -n 's/.*RODIN_\([0-9][0-9]*\).*/\1/p' ${SNAP:-/snapshot_version.sh} 2>/dev/null | head -n 1`
+[ "${FW:-0}" -ge 200730 ] 2>/dev/null || leave "Firmware too old" "need RODIN_200730_2" "Pull stick to exit"
+
+# the settings as they are now
 OC=`q "select openCartridge from CONF_ENGINE_SPMODE where NO=4"`
 OCRC=$?
 CS=`q "select Cloud_Setting from CONF_SETTING where NO=4"`
@@ -111,18 +124,25 @@ if [ ! -f "$BEFORE" ]; then
     } > "$BEFORE"
     sync
 fi
-q "update CONF_ENGINE_SPMODE set openCartridge=1 where NO=4"
-q "update CONF_SETTING set Cloud_Setting=0 where NO=4"
-q "update CONF_ENGINE_SPMODE set cloudOnOff=0 where NO=4"
-q "update CONF_ENGINE_SPMODE set openCartridgeSupport=0 where NO=4 and openCartridgeSupport not in (0,1)"
-# last: it also copies the database to /backup
-$UTIL --set-tli $NEW_TLI
+w "update CONF_ENGINE_SPMODE set openCartridge=1 where NO=4"
+w "update CONF_SETTING set Cloud_Setting=0 where NO=4"
+w "update CONF_ENGINE_SPMODE set cloudOnOff=0 where NO=4"
+w "update CONF_ENGINE_SPMODE set openCartridgeSupport=0 where NO=4 and openCartridgeSupport not in (0,1)"
+# Last, because both ways also copy the database to /backup. --set-tli
+# writes the boot loader's settings too: only when the ID really changes.
+if [ "$TLI" = "$NEW_TLI" ]; then
+    cp $DB ${BACKUP:-/backup/karas_backup.db}
+else
+    $UTIL --set-tli $NEW_TLI
+fi
 sync
 
 TLI=`q "select MachineTLI from INST_MACHINE"`
 OC=`q "select openCartridge from CONF_ENGINE_SPMODE where NO=4"`
 OS=`q "select openCartridgeSupport from CONF_ENGINE_SPMODE where NO=4"`
 case "$OS" in 0|1) ;; *) OC="$OC, mode $OS" ;; esac
+CS=`q "select Cloud_Setting from CONF_SETTING where NO=4"`
+[ "$CS" = 0 ] || OC="$OC, cloud $CS"
 if [ "$TLI" = "$NEW_TLI" ] && [ "$OC" = 1 ]; then
     show "Done: $TLI" "Next: see README" "Pull stick to reboot"
 else
