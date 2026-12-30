@@ -23,6 +23,11 @@
 #     default, the boot logo and the backup copy of the database, as on
 #     any ID change)
 #   - openCartridge = 1, Cloud_Setting = 0, cloudOnOff = 0
+#   - openCartridgeSupport (open filament on or off) is reset to 0 = off,
+#     but only when it holds neither 0 nor 1: the 2017 "_open" firmware
+#     stored "on" as 404232216. RODIN_200730_2 only knows 0 and 1; with
+#     that value left in, it asks for a cartridge and its OPEN MATERIAL
+#     page cannot be operated
 # The values from before are saved on the stick
 # (dp201_open_filament_before.txt); unmistakable_DP201_OpenFilamentRevert
 # puts them back.
@@ -84,6 +89,7 @@ OCRC=$?
 CS=`q "select Cloud_Setting from CONF_SETTING where NO=4"`
 CSRC=$?
 CO=`q "select cloudOnOff from CONF_ENGINE_SPMODE where NO=4"`
+OS=`q "select openCartridgeSupport from CONF_ENGINE_SPMODE where NO=4"`
 if [ $OCRC != 0 ] || [ $CSRC != 0 ]; then
     leave "Firmware too old" "need RODIN_200730_2" "Pull stick to exit"
 fi
@@ -101,18 +107,22 @@ if [ ! -f "$BEFORE" ]; then
         echo "openCartridge=$OC"
         echo "Cloud_Setting=$CS"
         echo "cloudOnOff=$CO"
+        echo "openCartridgeSupport=$OS"
     } > "$BEFORE"
     sync
 fi
 q "update CONF_ENGINE_SPMODE set openCartridge=1 where NO=4"
 q "update CONF_SETTING set Cloud_Setting=0 where NO=4"
 q "update CONF_ENGINE_SPMODE set cloudOnOff=0 where NO=4"
+q "update CONF_ENGINE_SPMODE set openCartridgeSupport=0 where NO=4 and openCartridgeSupport not in (0,1)"
 # last: it also copies the database to /backup
 $UTIL --set-tli $NEW_TLI
 sync
 
 TLI=`q "select MachineTLI from INST_MACHINE"`
 OC=`q "select openCartridge from CONF_ENGINE_SPMODE where NO=4"`
+OS=`q "select openCartridgeSupport from CONF_ENGINE_SPMODE where NO=4"`
+case "$OS" in 0|1) ;; *) OC="$OC, mode $OS" ;; esac
 if [ "$TLI" = "$NEW_TLI" ] && [ "$OC" = 1 ]; then
     show "Done: $TLI" "Next: see README" "Pull stick to reboot"
 else

@@ -148,30 +148,37 @@ is.
 the user switches OPEN MATERIAL on in the settings.
 [DP201_Open_Filament](../DP201_Open_Filament/) does the first three.
 
-**What the owner of a converted Model 1 saw** (2026-12-29), which the
-reading above does not fully explain:
+**Checked against one DP200's history** (2026-12-30). The NAND image of
+a converted Model 1 (taken 2026-11-07, RODIN_200730_2, `3DP200Q`) still
+holds old copies of the database and its journals:
 
-- On a DP200, giving the ID its `Q` is enough: OPEN MATERIAL then shows
-  in the normal settings. By the table it should also need the service
-  switch, and nothing we found in the firmware sets that switch for a
-  `3DP200Q` (the update script and `--test-end` set it for the China
-  IDs only). One database we hold fits the table: the converted
-  Model 1's settings saved on 2026-11-07, while it ran stock
-  RODIN_200730_2 as `3DP200Q` with open material in use, has
-  `openCartridge` 1, `openCartridgeSupport` 1 and `Cloud_Setting` 1.
-  Its earlier states (as `ST3DP1`, 2025-12) have the switch at 0. What
-  set it to 1 in between is not known; the firmware's only writer for
-  that ID is the service page.
-- The 2017 firmware had the setting in the service menu instead. That
-  menu wrote `openCartridgeSupport` itself (checked in the
-  `RODIN_171114_4_open` screen code). **Do not update with it on:** on
-  the new firmware the printer then has no OPEN MATERIAL option, acts
-  as if a cartridge must be installed, and the service menu no longer
-  offers the setting. The way out is back to the old firmware, the
-  setting off, update, then the `Q` and the normal settings.
+- After two updates to RODIN_200730_2, with the `Q` already set,
+  `openCartridge` was still 0. So neither the `Q` nor the update sets it.
+- In the next session one write changed only `openCartridge` from 0 to 1,
+  and the next write to that row changed only `openCartridgeSupport` from
+  0 to 1. That fits the service menu's switch followed by the normal OPEN
+  MATERIAL page (a command typed in a shell would look the same). The
+  usual DP200 guide has the user do exactly these two steps after setting
+  the `Q`.
+- Sindoh's `--set-tli`, `unmistakable_tliQSet`, the 2019 and 2020 motion
+  programs, UIManager and the database reset never set it to 1. The
+  RODIN_191210_1 screen uses the same rule for a `3DP200Q`, and it never
+  shows the button on a DP201 (it forces the cloud setting on).
 
-So `openCartridgeSupport = 1` without a visible OPEN MATERIAL button is
-a trap; nothing should set it except that button.
+**The 2017 "_open" firmware is a trap for a later update.**
+`RODIN_171114_4_open` has its own hidden setting, which stores "on" in
+`openCartridgeSupport` as **404232216** (`0x18181818`), and its motion
+program compares with that number. The 2019 and 2020 programs compare
+with 1, so for them it means cartridge mode. Their screen handles only 0
+and 1: it hides both status boxes, and one of them is the way into the
+service menu. So the printer asks for a cartridge and nothing on the
+screen can change it. On a DP201 with the button visible the page does
+not work either: nothing is selected, and its arrows and OK fail on
+that. The known way out is back to the 2017 firmware, the setting off,
+then the update (owner, 2026-12-29). From the reading, setting the value
+to 0 in the database does the same without going back; not tried on a
+printer. `openCartridgeSupport = 1` without a visible button is a trap
+too, so nothing should set it except the OPEN MATERIAL page.
 
 Not known: what the DP201's load and unload do differently in
 open-cartridge mode.

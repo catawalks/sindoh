@@ -46,7 +46,7 @@ anything is changed.
    The printer asks for the material and nozzle temperature at each load.
 
 The script saves a small text file next to itself on the stick,
-`dp201_open_filament_before.txt`, with the model ID and the three
+`dp201_open_filament_before.txt`, with the model ID and the four
 settings as they were. Keep that stick, or that file, for the way back.
 
 ## The way back
@@ -73,6 +73,10 @@ Everything is in the printer's settings database, `/app/nvram/karas.db`:
   that lets the settings page show the button.
 - `CONF_SETTING.Cloud_Setting = 0` and `CONF_ENGINE_SPMODE.cloudOnOff =
   0` (row 4): Sindoh's cloud printing off.
+- `CONF_ENGINE_SPMODE.openCartridgeSupport = 0` (row 4), only when it
+  holds something other than 0 or 1 (see the 2017 firmware below). This
+  is the open-filament setting itself; the script never switches it on,
+  only the printer's own OPEN MATERIAL page does.
 
 Nothing else is written; the firmware is not touched.
 
@@ -92,16 +96,20 @@ program; details in [docs/dp200_family_models.md](../docs/dp200_family_models.md
 - The service page that sets `openCartridge` offers that switch for
   DP200 IDs only, so on a DP201 it can only be set in the database.
 
-One thing does not fit this reading: on a DP200 the `Q` alone brings
-the button up, without the service switch being set by hand. So the
-switch may turn out not to be needed on a DP201 either. Setting it does
-no harm: only the touch screen reads it.
+The service switch is needed on a DP200 too. The history left in one
+DP200's memory shows it: with the `Q` set and RODIN_200730_2 installed
+the switch was still 0, and it was turned on in a separate step
+afterwards (on a DP200 the hidden service menu, SP MODE → SETTINGS VALUE
+CHANGE → OPEN MATERIAL, does that). Setting it does no harm: only the
+touch screen reads it.
 
-If the printer ever ran 2017 firmware with open material switched on in
-its **service menu**, switch that off on the old firmware before
-updating: carried over, it leaves the new firmware with no OPEN MATERIAL
-option and asking for a cartridge. This script never sets that value
-(`openCartridgeSupport`); only the printer's own button does.
+**If the printer ever ran the 2017 "_open" firmware with open filament
+on:** that firmware stored "on" as the number 404232216, and
+RODIN_200730_2 only knows 0 and 1. With the old number left in, the
+printer asks for a cartridge, the screen hides the way into its service
+menu, and even with the button visible the OPEN MATERIAL page cannot be
+operated. The script therefore resets such a value to 0 (off). Read from
+the firmware and tested on a PC only, like the rest.
 
 Not read: what the DP201's load and unload routines do differently in
 open-filament mode. Sindoh's instructions for the DP200 say to tape up
