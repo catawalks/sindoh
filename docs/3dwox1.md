@@ -209,8 +209,9 @@ From his repo (see "Where this comes from"); his findings unless marked.
   calibrated. He ran gentler limits: `max_accel` 500, X/Y homing 50 mm/s,
   `max_z_velocity` 3, Z homing 3 mm/s.
 - **Stock motion values he read:** stock backs Z off the switch at about
-  0.39 mm/s (at most 1.26 mm), so he uses `second_homing_speed` 0.5 and
-  `homing_retract_dist` 2 (ours: 2 mm/s and 5 mm); stock ramps its X/Y
+  0.39 mm/s until it releases (at most 1.26 mm in the DP200's January 2017
+  program, 6.26 mm in the later ones), so he uses `second_homing_speed`
+  0.5 and `homing_retract_dist` 2 (ours: 2 mm/s and 2 mm); stock ramps its X/Y
   homing seek at about 4500 mm/s2, so he raised `max_accel` to 3000 (ours:
   1500). Not tried on our printers.
 - **Model tag:** `RODUP_` in `/snapshot_version.sh` = 3DWOX 1, `RODIN_` =

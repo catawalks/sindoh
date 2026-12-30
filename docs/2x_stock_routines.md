@@ -126,7 +126,7 @@ ones when it stops being it ("Release"):
 |---|---|---|
 | X (carriage X2) | minus `X2_AXIS_COMPENSATION` steps | -(-56) = +0.70 mm (to the right) |
 | Y | minus `Y_AXIS_COMPENSATION` steps | -(32) = -0.40 mm |
-| Z | the difference of the two nozzles' Z offsets (`HomeZOffset_NZ2` + its gap, against `HomeZOffset` + its gap); sign not decoded | 3249 against 3213: 36 steps = 0.014 mm |
+| Z | the difference of the two nozzles' Z offsets (`HomeZOffset_NZ2` + its gap, against `HomeZOffset` + its gap): head 2's sum minus head 1's (read 2026-12-29) | 3249 against 3213: 36 steps = 0.014 mm |
 
 It keeps a state word so that each axis is compensated or released
 once. X and Y come from the screen's XY calibration, Z from leveling.
@@ -143,6 +143,12 @@ once. X and Y come from the screen's XY calibration, Z from leveling.
 - **Head 2 touches the first point only** (`engine_leveling_L`,
   "L1"), after homing X2, Y and Z again: that gives nozzle 2's own
   height (`HomeZOffset_NZ2`).
+- Both values are the touch plus 1536 steps (0.6 mm); head 1's is the
+  average of its three points. They hold only until the bed height
+  changes: this printer's 3213 did not fit its bed when we measured it
+  (0.43 mm off a paper test, 2026-11-28). How the ready height is made
+  from them: [1x_stock_routines.md](1x_stock_routines.md); the same
+  code runs here.
 - A failed touch is retried after another cleaning; then error 323.
 
 ## Load, unload, empty bin (per head)

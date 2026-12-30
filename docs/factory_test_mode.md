@@ -11,7 +11,10 @@ wants to try it.
 programs (1X and 2X; source file name `engineJigFT.c`), 2026-12-11.
 **None of it has been run on a printer.** Checked a second time against
 the program: the entry through `/dev/ttyUSB0`, the mode list, FM
-commands 63 and 64, and the mode strings. The rest is one reading pass.
+commands 63 and 64, and the mode strings. What those two commands do in
+the motion core was added on 2026-12-29: its stock firmware was run in
+an emulator on a PC, in separate passes with the same result. The rest
+is one reading pass.
 Addresses are the 1X program's unless marked 2X; they are for finding
 the routine again in the same firmware version. GPIO number = 32 x bank
 + bit (A = 0 ... H = 7).
@@ -49,6 +52,21 @@ below works after that.
 
 ## Read this before trying anything
 
+- **Never send `&motorrun1x&` or `&motorrun2x&`, or type `ftm` on the
+  console, on an assembled printer.** They drive the motors a fixed
+  distance with **no sensor stop**: X 200 mm toward its home end, the
+  bed 199 mm forward and 6.25 mm down, all at once, then everything
+  back. Unless X and the bed start far enough from those ends, they run
+  into their end stops. On a 2X the two heads have their homes at
+  opposite walls: after pushing against the walls, the way back drives
+  them 200 mm **toward each other** (inferred, like all directions
+  here). With filament loaded, the extruder and feed motors pull it back
+  up to 35 mm and push it in again; the routine has no temperature
+  check.
+- **`&x1motor&` to `&e2motor&` and the console's `ftgohome` move too**:
+  one motor, up to 40 mm (X, Y), 1.25 mm (Z) or 7 mm (filament), and
+  they stop at a change of that motor's own sensor only. "Find home" is
+  the test's name for it: Y and Z go **away** from home.
 - **`&response&` turns 40 pads into plain GPIO** for the loop-back
   tests. On a jig those pads go to test points; on a complete printer
   they are heater, fan, clutch and solenoid lines, and the tests then
@@ -77,9 +95,38 @@ below works after that.
   pauses them.
 - FM commands 63 and 64 are the test's "rotate" and "find home"; the
   motion program sends only a motor mask (block word 0x2a0). The moves
-  themselves are in the motion core's firmware, which is not read.
+  themselves are in the motion core's firmware: next section.
 - The 1X's driver check (`&motordriver1x&`) skips motors 0, 4 and 6:
   the 1X board has the X2, Y, Z, E2 and C2 drivers only.
+
+## What "rotate" and "find home" do to the motors
+
+Read and emulated 2026-12-29, the same on the 1X and 2X firmware. **Not
+tried on a machine**; the directions are inferred from the direction bit
+stock uses for homing.
+
+| | FM command 64, "find home" | FM command 63, "rotate" |
+|---|---|---|
+| Used by | `&x1motor&` ... `&e2motor&`, `ftgohome` | `&motorrun1x&`, `&motorrun2x&`, `ftm` |
+| Moves | one pass | one pass, then the same way back |
+| First direction | X toward home; Y and Z away from home; E and C (cartridge feed) pull back | the same |
+| Length | at most 3,200 pulses (C 1,536): X 40 mm, Y 39.8, Z 1.25, E and C 7.0 | 16,000 pulses (C 7,680): X 200 mm, Y 199, Z 6.25, E and C 35; half for E and C with `&motorrun2x&` |
+| Rate, no ramp | at most 9,900 pulses/s for X, Y, Z, 12,376 for E, 6,188 for C | at most 3,094 pulses/s, about 5 s each way |
+| Stops early | at the first change, either way, of a selected motor's own input | **never** |
+| Result | +1 in the byte of the motor whose input changed | number of changes on 10 inputs and 4 encoder counters |
+
+- All selected motors step together, at the pace of the slowest one. In
+  command 64 the first motor that stops, stops all.
+- Command 63 counts a change after 11 passes in a row away from the last
+  accepted value. The count bytes wrap at 255. The test asks for more
+  than 17 changes per input, which fits a bench with loose motors and
+  not an assembled printer (our reading).
+- The own input is the home sensor for X, Y and Z and the filament
+  sensor for E and C.
+- Command 64 with an empty mask never ends.
+- Neither command switches a motor's enable line. The motion program
+  does that first (FM command 36) and puts the old state back after it.
+  On the 1X that call leaves X1, E1 and C1 off.
 
 A caveat on the routine names below: a few library calls were named by
 their use and not by a symbol (a clock read before the queue receive,
@@ -372,7 +419,8 @@ Heat and motion hazards rather than persistence: `&heateron&` (bed and nozzle fu
 
 ## Not read or unsure
 
-- What FM commands 63, 64, 23, 24, 37 and 18 make the motors do (distances, speeds, how a "home touch" is counted). Only the command number, the mask word and the result bytes are host side.
+- What FM commands 23, 24, 37 and 18 make the motors do (distances, speeds). Only the command number and its fields are host side.
+- Commands 63 and 64 on a machine; the extruder inputs of command 64 on the 2X's other board revision; what a stepper block does with a second start in the same pass (both extruders or both feed motors selected).
 - Units of the speed arguments and of the thermistor window 1.965..1.985.
 - The meaning of the 70 limit in XMove for Prime.
 - Names of fans 8, 9, 11, 12; purpose of `gp_testPin` (D11).

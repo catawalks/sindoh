@@ -74,9 +74,14 @@ the same way, like the DP200's:
 
 - Order for a full home: `engine_initCombinedZYX` (Z, then Y, then X, by
   its name; not traced).
-- Stored offsets: `HomeZOffset` 1233 steps = 0.48 mm, `gapAdjust`
-  1792 steps = 0.70 mm. The app's "Home Position" page lets the user set
-  the nozzle-to-bed gap (its text: default 0.25 mm) and has buttons to
+- Stored offsets: `gapAdjust` 1792 steps = 0.70 mm, a setting;
+  `HomeZOffset` 1233 steps = 0.48 mm on 2026-11-21 and 763 after the
+  bed leveling of 2026-11-22, which rewrites it (below). The loader
+  adds 640 steps (0.25 mm) to `gapAdjust`. The ready position before a
+  print is `HomeZOffset` + `gapAdjust` + 640, counted from the same
+  zero as the sensor's 7936, when active leveling is off (it is on in
+  this printer's database). The app's "Home Position" page lets the
+  user set the nozzle-to-bed gap (its text: default 0.25 mm) and has buttons to
   home all axes or X, Y, Z alone.
 - **Where home is** (owner, at the printer, 2026-11-21): the head parks
   at the **left**, the bed at the **back** and at the **top**; the
@@ -289,8 +294,10 @@ There is no deployable pin as on the DP200.
   one heater cartridge or two is open (owner's guess: two).
 - The microcode, not the Linux program, runs the temperature loops: it
   goes on holding the targets when the Linux program is stopped. It has
-  its own cut-out ("over 270*1000mC, SAFE FUNCTION PWM = 0") and
-  "Out Of Control Loop" errors.
+  its own cut-out ("over 270*1000mC, SAFE FUNCTION PWM = 0"; only in
+  the "heater fully on" command, not in normal control, by an emulator
+  run of 2026-12-29) and "Out Of Control Loop" errors. Its errors for a
+  hot nozzle come above 280 C while heating and above 297 C always.
 
 ## Fans, lights and beeper (switched one at a time, 2026-11-21)
 
@@ -346,7 +353,8 @@ pins and prints one line per move) while the owner ran the three
 routines from the screen; PLA, open filament. X positions below are in
 the frame where stock's home is 262.7 (the X maximum) and the home
 sensor's edge 242.35; X grows to the left. Z is given from the bed's
-rest position after homing (stock's Z 3.1, our reading).
+rest position after homing (by the program that is 25600 steps =
+10.0 mm on stock's own scale, where 3.1 mm is the sensor's trip).
 
 **How stock homes.**
 - X, from on the sensor: right 35.00 mm; left until the sensor trips
@@ -356,8 +364,12 @@ rest position after homing (stock's Z 3.1, our reading).
   first move is left out.
 - Y: forward 10.00, back until it trips (7.28), forward 2.79, back
   5.50: home is 5.50 mm past the edge.
-- Z: up until the sensor trips plus about 1.5 mm, then down 7.24 mm to
-  rest. The sensor is released again after the first 0.3 s of that.
+- Z: up until the sensor trips and 0.35 to 0.40 mm past it (inferred
+  from the leveling recording: in slow moves the sensor switches about
+  that far before the stop; this page said 1.5 mm before), then down 7.24 to
+  7.31 mm to rest. The program's own number for the way down is 6.9 mm,
+  from the trip. The sensor is released again after the first 0.3 s of
+  that.
 
 **Speeds, from the move times.** X moves of 35, 50, 70 and 130 mm took
 0.80, 0.95, 1.15 and 1.73 s: a top speed of about 102 mm/s with ramps
@@ -454,6 +466,11 @@ Notes:
   agree to 0.03 mm.
 - The contact input bounces a few times as the bed leaves the nozzle;
   only its first change during the slow rise counts.
+- What it stores (read 2026-12-29): each point counts with its shortest
+  rise of the three; the average of the three points plus 1536 steps
+  (0.6 mm, "PEICoating" in the program) becomes `HomeZOffset`. Round 2
+  above gives 759, the database had 763 afterwards. The value is right
+  only until the bed height changes.
 - X -7.5 is beyond the X minimum the program prints (-3.1).
 - The database's leveling points (114, 200), (232, 0) and (-4, 0) are
   3.5 mm above the recorded 110.5 (the middle touch), 228.5 and -7.5.
@@ -473,7 +490,8 @@ Notes:
 - **Jerk** (`CONF_ENGINE_JERK` row 4): XY 20, Z 0.1, E 5 mm/s.
 - **Nozzle temperatures** (`CONF_ENGINE_TEMPERATURE`,
   `MCONF_FILAMENT_TYPE`): PLA 210 first layer, 200 after; ABS 250 and
-  230; jog mode up to 260; the heater microcode cuts out above 270 C.
+  230; jog mode up to 260; the heater microcode's cut-out above 270 C is
+  only in its "heater fully on" command (see above).
   Preheat (idle) 80 C nozzle, 50 C bed for every filament type.
 - **Bed:** no print temperature or limit in the database or the program
   text; the slicer sends it. The bed sensor table ends at 125 C.
