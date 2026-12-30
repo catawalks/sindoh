@@ -148,7 +148,26 @@ is.
 the user switches OPEN MATERIAL on in the settings.
 [DP201_Open_Filament](../DP201_Open_Filament/) does the first three.
 
-Not known: whether a `3DP200Q` printer needs the service switch set by
-hand after the ID change (the table says so; our converted Model 1 was
-not checked for it), and what the DP201's load and unload do
-differently in open-cartridge mode.
+**What the owner of a converted Model 1 saw** (2026-12-29), which the
+reading above does not fully explain:
+
+- On a DP200, giving the ID its `Q` is enough: OPEN MATERIAL then shows
+  in the normal settings. By the table it should also need the service
+  switch, and nothing we found in the firmware sets that switch for a
+  `3DP200Q` (the update script and `--test-end` set it for the China
+  IDs only). Either the switch is already 1 on such printers or the
+  screen's logic is not what we read; a `select openCartridge from
+  CONF_ENGINE_SPMODE` on a stock `3DP200Q` would settle it.
+- The 2017 firmware had the setting in the service menu instead. That
+  menu wrote `openCartridgeSupport` itself (checked in the
+  `RODIN_171114_4_open` screen code). **Do not update with it on:** on
+  the new firmware the printer then has no OPEN MATERIAL option, acts
+  as if a cartridge must be installed, and the service menu no longer
+  offers the setting. The way out is back to the old firmware, the
+  setting off, update, then the `Q` and the normal settings.
+
+So `openCartridgeSupport = 1` without a visible OPEN MATERIAL button is
+a trap; nothing should set it except that button.
+
+Not known: what the DP201's load and unload do differently in
+open-cartridge mode.

@@ -92,6 +92,17 @@ program; details in [docs/dp200_family_models.md](../docs/dp200_family_models.md
 - The service page that sets `openCartridge` offers that switch for
   DP200 IDs only, so on a DP201 it can only be set in the database.
 
+One thing does not fit this reading: on a DP200 the `Q` alone brings
+the button up, without the service switch being set by hand. So the
+switch may turn out not to be needed on a DP201 either. Setting it does
+no harm: only the touch screen reads it.
+
+If the printer ever ran 2017 firmware with open material switched on in
+its **service menu**, switch that off on the old firmware before
+updating: carried over, it leaves the new firmware with no OPEN MATERIAL
+option and asking for a cartridge. This script never sets that value
+(`openCartridgeSupport`); only the printer's own button does.
+
 Not read: what the DP201's load and unload routines do differently in
 open-filament mode. Sindoh's instructions for the DP200 say to tape up
 the cartridge lever; expect the same here.
