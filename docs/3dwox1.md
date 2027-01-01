@@ -1,12 +1,13 @@
-# 3DWOX 1: first hardware checks (2026-11-11)
+# 3DWOX 1: what owners' printers have shown
 
 ## Where this comes from
 
 **None of this was measured by us.** We have no 3DWOX 1; everything on
-this page comes from two other owners and their printers, and none of it
+this page comes from three other owners and their printers, and none of it
 has been repeated on our own machines (the dev DP200, a Stanley Model 1
 converted to DP200Q, and the work DP200): **Fredrik Gustafsson** (GitHub
-`jagheterfredrik`, 2026) and **Sebastian Schmidt** (GitHub `yath`, 2021).
+`jagheterfredrik`, 2026), **Sebastian Schmidt** (GitHub `yath`, 2021) and
+**ImortisInglorian** (GitHub, a survey report of 2026-12-30).
 Sources:
 
 - **Sections "The printer" to "Open on the 3DWOX 1":** his notes from
@@ -23,6 +24,8 @@ Sources:
   [yath/sindoh](https://github.com/yath/sindoh), which catawalks/sindoh was
   forked from. They are from his 3DWOX 1 (the repo is titled "Sindoh 3DWOX
   1"), on the 2018 RODUP kernel build.
+- **"A third 3DWOX 1: the survey report":** the file attached to
+  [catawalks/sindoh-model-survey#1](https://github.com/catawalks/sindoh-model-survey/issues/1).
 - Lines marked **(our note)** are our own reading or inference from those
   sources, not measurements.
 
@@ -252,3 +255,56 @@ comes from"); the facts are his unit's, the comparisons ours.
 - **Other hardware** (README): 800x480 panel on `/dev/fb0`, BU21029GUL
   touch on `/dev/event0`, Wi-Fi 1286:2040, webcam 0c45:6341: all as on the
   DP200.
+
+## A third 3DWOX 1: the survey report of 2026-12-30
+
+Survey v1.3 on a stock US printer, model ID `3D1AH`, firmware
+`RODUP_200730_4`, read while Sindoh's programs were running. The facts
+are the report's; what they mean is our reading.
+
+**It has the Trinamic (TMC2224) driver board, and stock sets it up as we
+had read from the program.** Four independent signs:
+
+- **The board-select pin, GPIO 64, reads low**, and is an input. This is
+  the first reading of it on a printer. It confirms low = TMC2224. The
+  other half (high = A4982) still has no printer behind it.
+- **The driver port `/dev/ttyS2` had sent 128 bytes and received 128.**
+  Four drivers, four registers each, 8 bytes per write is 128, and every
+  write comes back as an echo on the single wire.
+- **The driver select pins** (GPIO 125, 126, 127) are left at 3, the last
+  of the four drivers, with the decoder enable (119) low.
+- **The microstep pins** of X, Y, Z and E are MS1 low (GPIO 209, 151, 150,
+  205) and MS2 high (206, 138, 148, 207), the program's Trinamic setting.
+  The kernel's start-up pin table already sets the same levels.
+
+**Its settings database matches the firmware.** Of 138 settings that
+can be compared with the 3DWOX 1 defaults read from `RODUP_220111_1`,
+133 are the same: temperatures, heater gains, fans, leveling points,
+filament load and unload. The other five are the motor current offsets
+(X, Y, Z, E, C), 99 here. Fredrik's database has 99 for X, Y, Z and E too. So
+on both TMC2224 units we know, the database shows the board, although the
+program does not use these values there. What writes them is not known.
+
+| Item | This unit |
+|---|---|
+| Root | 258.4 MB, **60.3 MB free** (Fredrik's, same firmware version: 34.5) |
+| Largest folders | `/app/SVN_GUI` 89.7 MB, `/usr` 85.2, `/lib` 77.0, `/examples_U` 20.8, `/test` 11.5 |
+| NAND | Macronix, ID `c2 dc`, 512 MB, the DP200's layout; one bad block, in the recovery partition (UBI counts 4 more in the root partition, probably the blocks that hold the bad block tables) |
+| Wear | mean 305 erases per block, highest 2795 (Sebastian's in 2020: 4 and 19) |
+| microSD | no card seen |
+| Boot loader | not the DP200's: another checksum of the first 256 KB, and `CARDTYPE=card02` (DP200: `card01`). The boot commands and kernel arguments are the same |
+| `/app/upc.ko` | the DP200's, byte for byte |
+| Leveling result | `HomeZOffset` 2419 (0.76 mm), `NozzleOffset` 11968, `MachineZOffset` 1760 |
+
+Kernel build and start-up pin table are the same as on Sebastian's unit.
+**That pin table is not the DP200's:** about 40 pins differ. GPIO 99, 100,
+105-107, 111-113 and 117-118 are plain outputs on the 3DWOX 1 and have
+another function on the DP200; 138-147 are outputs here and inputs there.
+
+**Open filament is on without a Q in the ID.** `openCartridge` and
+`openCartridgeSupport` are both 1, with the cloud setting on. That fits
+the firmware: Sindoh's factory finish step (`--test-end`) sets
+`openCartridge` for the IDs `3D1Q`, `3D1AQ`, `3D1CQ`, `3D1H`, `3D1AH`,
+`3D1CH` and `3DP103H`, and the settings page has the button with the
+cloud on as well as off. The DP200 and DP201 rules are different:
+[dp200_family_models.md](dp200_family_models.md).

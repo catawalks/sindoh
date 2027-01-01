@@ -20,7 +20,10 @@ the 7X's. Nothing was sent to a driver.
   database's are not read), and the model code gets bit `0x00800000`
   ("Machine Revision"; the FM program prints "NEW BD" for it). Whether
   the program's `gpio_read` returns the pin level or its inverse was
-  not read, so the pin's electrical level is not yet a safe test.
+  read 2026-12-08: the level itself. **Confirmed on a printer 2026-12-30**
+  for the Trinamic board: the pin reads low, and the driver port had sent
+  exactly the 128 bytes of the set-up below
+  ([3dwox1.md](3dwox1.md), third unit). High = A4982 is not confirmed.
 - **1X, 2X, 7X:** TMC2224 drivers (no board check), set up as below.
 - **No other driver chip** appears in any program we have: no TMC2208,
   2209, 2130, 5160, DRV88xx or other Allegro part.
@@ -98,5 +101,5 @@ PWMCONF. The others keep the power-on GCONF 0x101.
   that skipped the stock program. A 3DWOX 1 TMC board needs the same
   with its four drivers, 2-bit select and its own pins.
 - On a 3DWOX 1, tell the boards apart first and write nothing on an
-  A4982 board. Until the pin's sense is settled, a TMC2224 answering a
-  read on `/dev/ttyS2` is the safer test.
+  A4982 board. Pin low = TMC2224 (confirmed on one printer); a TMC2224
+  answering a read on `/dev/ttyS2` is a second test.

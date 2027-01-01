@@ -20,7 +20,7 @@ Looking for Klipper? Go to
 | [docs/1x_stock_routines.md](docs/1x_stock_routines.md) | The 1X's axes and limits, homing, nozzle-contact bed leveling, the stock load, unload and cleaning routines recorded move by move, and how it reads a print file |
 | [docs/factory_test_mode.md](docs/factory_test_mode.md) | The factory test mode inside the 1X and 2X stock program: how to get into it (an FTDI serial adapter at power-on), its modes, the serial test commands, the lines each test drives, what it writes for good. Read from the programs, not run |
 | [1x_recordings/](1x_recordings/) | The raw logs behind those recordings |
-| [docs/3dwox1.md](docs/3dwox1.md) | The 3DWOX 1: Fredrik Gustafsson's tests and Sebastian Schmidt's dumps |
+| [docs/3dwox1.md](docs/3dwox1.md) | The 3DWOX 1: Fredrik Gustafsson's tests, Sebastian Schmidt's dumps and an owner's survey report (2026-12-30) |
 | [docs/2x.md](docs/2x.md) | The 2X as a running machine: NAND boot, storage, pins that differ from the 1X (first look, 2026-11-28) |
 | [docs/2x_stock_routines.md](docs/2x_stock_routines.md) | The 2X's two heads: homing, stations, cleaning, tool change, offsets, leveling (read from the motion program, 2026-11-28) |
 | [docs/prime_sd.md](docs/prime_sd.md) | The 2X ("Prime"): its mainboard and Sindoh's factory recovery SD card |
